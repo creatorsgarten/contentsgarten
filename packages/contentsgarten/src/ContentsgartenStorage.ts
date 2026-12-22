@@ -28,6 +28,11 @@ export interface PutFileOptions {
   content: Buffer
   message: string
   userId?: number
+  /**
+   * GitHub username of `userId`, if the caller already knows it
+   * (e.g. from the auth token). Saves a `GET /user/{id}` call.
+   */
+  username?: string
   revision?: string
 }
 
@@ -103,29 +108,39 @@ export class GitHubStorage implements ContentsgartenStorage {
     path: string,
     options: PutFileOptions,
   ): Promise<PutFileResult> {
-    const octokit = await resolveOctokit(ctx, this.config.app, this.config.repo)
+    const octokit = await ctx.perf.measure('resolveOctokit', () =>
+      resolveOctokit(ctx, this.config.app, this.config.repo),
+    )
     const { owner, repo } = this
-    const { data } = await octokit.rest.repos.createOrUpdateFileContents({
-      owner,
-      repo,
-      path,
-      branch: this.config.branch,
-      sha: options.revision,
-      content: options.content.toString('base64'),
-      message:
-        options.message +
-        (options.userId
-          ? `\n\n\nCo-authored-by: User <${options.userId}+username@users.noreply.github.com>`
-          : ''),
-    })
+    const { data } = await ctx.perf.measure('createOrUpdateFileContents', () =>
+      octokit.rest.repos.createOrUpdateFileContents({
+        owner,
+        repo,
+        path,
+        branch: this.config.branch,
+        sha: options.revision,
+        content: options.content.toString('base64'),
+        message:
+          options.message +
+          (options.userId
+            ? `\n\n\nCo-authored-by: User <${options.userId}+username@users.noreply.github.com>`
+            : ''),
+      }),
+    )
     if (!('content' in data)) {
       throw new Error('No content found')
     }
+    const userId = options.userId
     return {
       revision: data.content!.sha!,
       lastModified: data.commit!.author!.date!,
-      lastModifiedBy: options.userId
-        ? [await resolveGitHubUsernameFromId(ctx, octokit, options.userId)]
+      lastModifiedBy: userId
+        ? [
+            options.username ??
+              (await ctx.perf.measure('resolveGitHubUsernameFromId', () =>
+                resolveGitHubUsernameFromId(ctx, octokit, userId),
+              )),
+          ]
         : [],
     }
   }
