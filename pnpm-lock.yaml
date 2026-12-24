@@ -291,9 +291,9 @@ importers:
 
   packages/client-utils:
     devDependencies:
-      '@tsconfig/node24':
-        specifier: ^24.0.0
-        version: 24.0.6
+      '@tsconfig/node26':
+        specifier: ^26.0.0
+        version: 26.0.2
       '@types/node':
         specifier: ^24.0.0
         version: 24.19.5
@@ -358,9 +358,9 @@ importers:
         specifier: ^4.0.0
         version: 4.6.7
     devDependencies:
-      '@tsconfig/node24':
-        specifier: ^24.0.0
-        version: 24.0.6
+      '@tsconfig/node26':
+        specifier: ^26.0.0
+        version: 26.0.2
       '@types/lodash-es':
         specifier: ^4.17.7
         version: 4.17.12
@@ -386,9 +386,9 @@ importers:
         specifier: ^6.0.0
         version: 6.1.13(@types/react@19.3.4)(react@19.3.1)
     devDependencies:
-      '@tsconfig/node24':
-        specifier: ^24.0.0
-        version: 24.0.6
+      '@tsconfig/node26':
+        specifier: ^26.0.0
+        version: 26.0.2
       '@types/node':
         specifier: ^24.0.0
         version: 24.19.5
@@ -420,9 +420,9 @@ importers:
         specifier: ^3.0.0
         version: 3.12.0
     devDependencies:
-      '@tsconfig/node24':
-        specifier: ^24.0.0
-        version: 24.0.6
+      '@tsconfig/node26':
+        specifier: ^26.0.0
+        version: 26.0.2
       '@types/hast':
         specifier: ^3.0.5
         version: 3.0.5
@@ -483,9 +483,9 @@ importers:
       '@trpc/server':
         specifier: ^11.0.0
         version: 11.37.2(@types/aws-lambda@8.10.166)(typescript@5.9.3)
-      '@tsconfig/node24':
-        specifier: ^24.0.0
-        version: 24.0.6
+      '@tsconfig/node26':
+        specifier: ^26.0.0
+        version: 26.0.2
       '@types/node':
         specifier: ^24.0.0
         version: 24.19.5
@@ -3917,8 +3917,8 @@ packages:
       next:
         optional: true
 
-  '@tsconfig/node24@24.0.6':
-    resolution: {integrity: sha512-/SK4JuydRQLGSCq7+hbiQ8fdAVR4Suv5EcBvkIAG3zo3GbXQvGoSclz4olL12Ar4OpH8gwGYJ67P4wwQqBRxKw==}
+  '@tsconfig/node26@26.0.2':
+    resolution: {integrity: sha512-RIBSoNGQxUQ8r4hSrEzS6TrUneoKaCuX6BjL4zF3wqttGq2w06zCea4d8P1gRvM/HZyDT1FQJ8trZSyy/63oMg==}
 
   '@turbo/darwin-64@2.11.17':
     resolution: {integrity: sha512-MpAFeWLH3DSXtT/N47Ix8LceqMuFXiPc9PBkRSu7vcx+0rUcQwzWP0SOfhxeceKxcoyT15H4LTxKb8JCwtrE8Q==}
@@ -12041,7 +12041,7 @@ snapshots:
     optionalDependencies:
       '@types/aws-lambda': 8.10.166
 
-  '@tsconfig/node24@24.0.6': {}
+  '@tsconfig/node26@26.0.2': {}
 
   '@turbo/darwin-64@2.11.17':
     optional: true

@@ -20,7 +20,7 @@
     "access": "public"
   },
   "devDependencies": {
-    "@tsconfig/node24": "^24.0.0",
+    "@tsconfig/node26": "^26.0.0",
     "@types/node": "^24.0.0",
     "contentsgarten": "workspace:*",
     "firebase": "^13.0.0",
