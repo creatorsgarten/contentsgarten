@@ -12,9 +12,9 @@
     "generate-types": "openapi-typescript ../packages/contentsgarten/dist/openapi.json -o src/utils/contentsgarten-openapi-schema.d.ts"
   },
   "dependencies": {
-    "@astrojs/node": "^9.0.0",
-    "@astrojs/react": "^4.0.0",
-    "@astrojs/tailwind": "^5.0.0",
+    "@astrojs/node": "^11.0.0",
+    "@astrojs/react": "^7.0.0",
+    "@astrojs/tailwind": "^6.0.0",
     "@contentsgarten/client-utils": "workspace:*",
     "@contentsgarten/html": "workspace:*",
     "@emotion/react": "^11.10.6",
@@ -25,7 +25,7 @@
     "@tanstack/react-query": "^5.0.0",
     "@types/react": "^18.0.28",
     "@types/react-dom": "^18.0.11",
-    "astro": "^5.0.0",
+    "astro": "^7.0.0",
     "clsx": "^2.0.0",
     "contentsgarten": "workspace:*",
     "firebase": "^10.0.0",
