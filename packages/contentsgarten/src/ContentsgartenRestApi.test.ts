@@ -101,14 +101,16 @@ describe('ContentsgartenRestApi', () => {
     expect(viewed.file.content).toContain('Hello from the REST API')
   })
 
-  describe('PUT /page — summary', () => {
+  describe('PUT /page — commit message', () => {
     async function save(body: Record<string, unknown>) {
       const instance = testing.createFakeInstance()
       const messages: string[] = []
+      const coAuthors: (string | undefined)[] = []
       const { storage } = instance.createContext({}).app
       const putFile = storage.putFile
       storage.putFile = (ctx, path, options) => {
         messages.push(options.message)
+        coAuthors.push(options.coAuthor)
         return putFile(ctx, path, options)
       }
       const app = createContentsgartenRestApp(instance)
@@ -116,26 +118,49 @@ describe('ContentsgartenRestApi', () => {
         auth: 'fake:1',
         body: { newContent: 'Hello', ...body },
       })
-      return { status: res.status, messages }
+      return { status: res.status, messages, coAuthors }
     }
 
-    test('goes into the commit message', async () => {
-      expect(await save({ summary: 'Say hello' })).toEqual({
+    test('has the summary', async () => {
+      expect(await save({ summary: 'Say hello' })).toMatchObject({
         status: 200,
         messages: ['Update page RestApiTest/Summary: Say hello'],
       })
     })
 
-    test('is optional', async () => {
+    test('does not need a summary', async () => {
       expect((await save({})).messages).toEqual([
         'Update page RestApiTest/Summary',
       ])
     })
 
-    test('cannot add lines, such as another co-author', async () => {
+    test('has no extra lines from the summary', async () => {
       expect(
         await save({ summary: 'Hi\n\nCo-authored-by: X <1+x@example.com>' }),
-      ).toEqual({ status: 422, messages: [] })
+      ).toMatchObject({ status: 422, messages: [] })
+    })
+
+    test('credits a co-author', async () => {
+      const coAuthor = 'Claude <noreply@anthropic.com>'
+      expect(await save({ coAuthor })).toMatchObject({
+        status: 200,
+        coAuthors: [coAuthor],
+      })
+    })
+
+    test.each([
+      'Claude',
+      '<noreply@anthropic.com>',
+      'Claude <noreply@anthropic.com> <1+x@users.noreply.github.com>',
+      'Claude <noreply@anthropic.com>\nCo-authored-by: X <x@example.com>',
+      'Claude <noreply@anthropic.com>\n',
+      'Someone else <1+someone@users.noreply.github.com>',
+      'Someone else <someone@users.noreply.GitHub.com>',
+    ])('refuses the co-author %j', async (coAuthor) => {
+      expect(await save({ coAuthor })).toMatchObject({
+        status: 422,
+        messages: [],
+      })
     })
   })
 

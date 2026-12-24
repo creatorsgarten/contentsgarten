@@ -28,6 +28,8 @@ export interface PutFileOptions {
   content: Buffer
   message: string
   userId?: number
+  /** Credited after the user, for example `Claude <noreply@anthropic.com>` */
+  coAuthor?: string
   revision?: string
 }
 
@@ -112,11 +114,7 @@ export class GitHubStorage implements ContentsgartenStorage {
       branch: this.config.branch,
       sha: options.revision,
       content: options.content.toString('base64'),
-      message:
-        options.message +
-        (options.userId
-          ? `\n\n\nCo-authored-by: User <${options.userId}+username@users.noreply.github.com>`
-          : ''),
+      message: formatCommitMessage(options),
     })
     if (!('content' in data)) {
       throw new Error('No content found')
@@ -181,7 +179,8 @@ export class GitHubStorage implements ContentsgartenStorage {
     const profileMap = new Map<string, Contributor>()
     for (const commit of commits) {
       for (const { user } of commit.authors.nodes) {
-        if (user.login.endsWith('[bot]')) continue
+        // An author has no user when GitHub does not know the email address.
+        if (!user || user.login.endsWith('[bot]')) continue
         const profile = profileMap.get(user.login)
         if (profile) {
           profile.contributions++
@@ -200,6 +199,25 @@ export class GitHubStorage implements ContentsgartenStorage {
       ),
     }
   }
+}
+
+/**
+ * GitHub reads co-authors from the last paragraph, so all of them must be in
+ * one block. The user comes first, because `listContributors` only looks at the
+ * first two authors of a commit: this app and the user.
+ */
+function formatCommitMessage(options: PutFileOptions) {
+  const coAuthors = [
+    ...(options.userId
+      ? [`User <${options.userId}+username@users.noreply.github.com>`]
+      : []),
+    ...(options.coAuthor ? [options.coAuthor] : []),
+  ]
+  return (
+    options.message +
+    (coAuthors.length > 0 ? '\n\n\n' : '') +
+    coAuthors.map((coAuthor) => `Co-authored-by: ${coAuthor}`).join('\n')
+  )
 }
 
 export interface GitHubStorageConfig {

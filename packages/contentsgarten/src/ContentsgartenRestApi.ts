@@ -19,6 +19,22 @@ import { cache } from './cache'
 const LaxPageRef = z.string().regex(LaxPageRefRegex)
 const PageRef = z.string().regex(PageRefRegex)
 
+const CoAuthor = z
+  .string()
+  .max(120)
+  .regex(
+    /^[\p{L}\p{M}\p{N}][\p{L}\p{M}\p{N} ._()/+-]* <[\w.+-]+@[\w-]+(\.[\w-]+)+>$/u,
+    'Must look like: Name <email@example.com>',
+  )
+  .refine(
+    (coAuthor) => !/github\.com>$/i.test(coAuthor),
+    'Must not be a GitHub address, because those credit a GitHub user',
+  )
+  .describe(
+    'Who else to credit in the commit, such as the agent that made the change ' +
+      'for the user. For example: Claude <noreply@anthropic.com>',
+  )
+
 const UserInfoResult = z.union([
   z.object({ authenticated: z.literal(true), user: User }),
   z.object({
@@ -190,6 +206,7 @@ export function createContentsgartenRestApp(core: Contentsgarten, prefix = '') {
             `Update page ${pageRef}` +
             (body.summary ? `: ${body.summary}` : ''),
           userId,
+          coAuthor: body.coAuthor,
         })
         await savePageToDatabase(ctx, pageRef, {
           content: Buffer.from(body.newContent),
@@ -209,6 +226,7 @@ export function createContentsgartenRestApp(core: Contentsgarten, prefix = '') {
             .regex(/^[^\r\n]*$/, 'Must be a single line')
             .optional()
             .describe('What changed and why. Added to the commit message.'),
+          coAuthor: CoAuthor.optional(),
           newContent: z.string(),
           oldRevision: z.string().optional(),
         }),
