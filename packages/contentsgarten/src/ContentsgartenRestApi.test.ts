@@ -79,6 +79,13 @@ describe('ContentsgartenRestApi', () => {
     expect(saveRes.status).toBe(200)
     const saved = await saveRes.json()
     expect(saved.revision).toBeTruthy()
+    expect(saved.perf).toEqual(
+      expect.arrayContaining([
+        expect.stringContaining('authorize'),
+        expect.stringContaining('putFile'),
+        expect.stringContaining('savePageToDatabase'),
+      ]),
+    )
 
     const viewRes = await req(app, 'GET', `/page?${q}`)
     expect(viewRes.status).toBe(200)

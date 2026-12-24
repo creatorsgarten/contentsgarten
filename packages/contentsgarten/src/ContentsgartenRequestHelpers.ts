@@ -54,3 +54,18 @@ export function createGitHubHelpers(
     },
   }
 }
+
+/**
+ * Returns the GitHub username from the auth token's claims, if the token
+ * carries one for the same GitHub user (Authgarten tokens put it in
+ * `connections.github`). Returns undefined otherwise, e.g. for Firebase tokens.
+ */
+export function getGitHubUsernameFromAuthState(
+  authState: AuthState,
+): string | undefined {
+  if (!authState.authenticated) return undefined
+  const github = (authState.claims as any)?.connections?.github
+  if (!github || +github.id !== authState.user.id) return undefined
+  const username = github.username
+  return typeof username === 'string' && username ? username : undefined
+}
