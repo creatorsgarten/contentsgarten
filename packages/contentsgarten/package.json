@@ -30,7 +30,7 @@
     "@types/node": "^24.0.0",
     "lodash-es": "^4.17.21",
     "tsup": "^9.0.0",
-    "typescript": "^5.9.3",
+    "typescript": "^6.0.3",
     "vitest": "^5.0.0"
   },
   "dependencies": {

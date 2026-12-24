@@ -6,6 +6,12 @@ test('Can view the main page', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'MainPage' })).toBeVisible()
 })
 
+// The build passes even when Tailwind produces no styles at all.
+test('Has styles', async ({ page }) => {
+  await page.goto('/wiki/MainPage')
+  await expect(page.locator('.prose').first()).toHaveCSS('max-width', '768px')
+})
+
 test('Can edit a page', async ({ page }) => {
   const id = randomUUID()
   const content = randomUUID()
