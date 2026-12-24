@@ -1,8 +1,4 @@
-export function GET() {
-  return new Response('Redirecting to /wiki/MainPage', {
-    status: 302,
-    headers: {
-      Location: '/wiki/MainPage',
-    },
-  })
-}
+import type { APIRoute } from 'astro'
+
+export const GET: APIRoute = ({ redirect }) =>
+  redirect('https://creatorsgarten.org/wiki')

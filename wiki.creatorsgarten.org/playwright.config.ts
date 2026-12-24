@@ -1,4 +1,4 @@
-import { defineConfig, devices } from '@playwright/test'
+import { defineConfig } from '@playwright/test'
 
 /** Tests the built app against the fake backend, so no credentials are needed. */
 export default defineConfig({
@@ -12,10 +12,7 @@ export default defineConfig({
   timeout: 20_000,
   use: {
     baseURL: 'http://localhost:18572',
-    trace: 'retain-on-failure',
-    screenshot: 'on',
   },
-  projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
   webServer: {
     command: 'node dist/server/entry.mjs',
     env: { BACKEND: 'fake', HOST: '0.0.0.0', PORT: '18572' },

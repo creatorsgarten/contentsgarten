@@ -2,8 +2,6 @@ import { defineConfig } from 'astro/config'
 
 import sentry from '@sentry/astro'
 import node from '@astrojs/node'
-import react from '@astrojs/react'
-import tailwindcss from '@tailwindcss/vite'
 
 // https://astro.build/config
 export default defineConfig({
@@ -12,7 +10,6 @@ export default defineConfig({
     mode: 'standalone',
   }),
   integrations: [
-    react(),
     // The DSN is set in `sentry.client.config.ts` and `sentry.server.config.ts`
     sentry({
       project: 'contentsgarten',
@@ -21,9 +18,8 @@ export default defineConfig({
   ],
 
   vite: {
-    plugins: [tailwindcss()],
     ssr: {
-      external: ['contentsgarten', '@contentsgarten/html'],
+      external: ['contentsgarten'],
     },
     server: {
       watch: {
