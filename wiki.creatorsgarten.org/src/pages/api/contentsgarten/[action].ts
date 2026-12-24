@@ -5,8 +5,10 @@ import {
   getInstance,
   proxyToProduction,
 } from '../../../utils/contentsgarten'
+import { logUsage } from '../../../utils/usageLog'
 
 export const ALL: APIRoute = async ({ request }) => {
+  logUsage(request, 'rpc')
   if (config.testing.BACKEND === 'production') {
     return proxyToProduction(request)
   }

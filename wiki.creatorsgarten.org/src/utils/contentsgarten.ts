@@ -6,6 +6,7 @@ import {
 import type { Contentsgarten } from 'contentsgarten'
 import { Env } from 'lazy-strict-env'
 import { z } from 'zod'
+import { logUsage } from './usageLog'
 
 export const config = {
   testing: Env(
@@ -86,6 +87,7 @@ let restHandler: ((request: Request) => Promise<Response>) | undefined
 
 /** Handles a request to the REST API, which is mounted at `/api/wiki`. */
 export async function handleRestRequest(request: Request) {
+  logUsage(request, 'rest')
   if (config.testing.BACKEND === 'production') {
     return proxyToProduction(request)
   }

@@ -18,3 +18,7 @@ pnpm exec playwright test
 ```
 
 A push to `main` deploys it.
+
+## Who still uses the older API?
+
+`src/utils/usageLog.ts` writes a `[wiki-api-usage]` line to the server log for each use of the RPC API, and for each token sent to the REST API. Each caller is also reported to Sentry once a day, in the issue "Still in use". Its `usage.*` tags tell the callers apart.
