@@ -125,6 +125,13 @@ async function handleRequest(args: LoaderArgs | ActionArgs) {
     request.headers.set('Authorization', `Bearer ${tokenFromCookie}`)
   }
 
+  // Remix 1 replaces the global `Request`, and the signal of its version is not
+  // a native `AbortSignal`. tRPC passes the signal to `AbortSignal.any()`, which
+  // only accepts native ones on Node.js 24.
+  Object.defineProperty(request, 'signal', {
+    value: new AbortController().signal,
+  })
+
   return handleContentsgartenRequest(
     await getInstance(),
     request,

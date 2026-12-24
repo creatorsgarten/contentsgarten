@@ -29,6 +29,12 @@ test('Renders directives, footnotes and styles', async ({ page }) => {
 test('Can edit a page', async ({ page }) => {
   const errors: Error[] = []
   page.on('pageerror', (error) => errors.push(error))
+  // Sign in as a user of the fake backend
+  await page.route('**/api/wiki/**', (route) =>
+    route.continue({
+      headers: { ...route.request().headers(), authorization: 'Bearer fake:1' },
+    }),
+  )
   const content = randomUUID()
   await page.goto('/wiki/Playground/' + randomUUID())
 
@@ -47,4 +53,13 @@ test('API documentation describes the REST API', async ({ request }) => {
   expect(response.ok()).toBe(true)
   const spec = await response.json()
   expect(Object.keys(spec.paths)).toContain('/api/wiki/page')
+})
+
+test('RPC API still answers plain HTTP requests', async ({ request }) => {
+  const response = await request.get('/api/contentsgarten/search', {
+    params: { input: JSON.stringify({ match: { type: 'Event' } }) },
+  })
+  expect(await response.json()).toEqual({
+    result: { data: { count: 0, results: [] } },
+  })
 })
