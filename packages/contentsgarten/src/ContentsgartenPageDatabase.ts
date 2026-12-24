@@ -8,7 +8,10 @@ const currentCacheVersion = 'v3'
 
 export const PageDatabaseSearch = z.object({
   match: z
-    .record(z.union([z.string(), z.array(z.string()), z.literal(true)]))
+    .record(
+      z.string(),
+      z.union([z.string(), z.array(z.string()), z.literal(true)]),
+    )
     .optional()
     .describe(
       'Only return pages that have front-matter matching these properties. ' +

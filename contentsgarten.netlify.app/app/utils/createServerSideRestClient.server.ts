@@ -6,8 +6,7 @@ import { config, getInstance } from '../routes/api/contentsgarten/$action'
 const REST_PREFIX = '/api/rest'
 
 /**
- * REST API client for use in server-side (loader/action) code. Mirrors
- * `createServerSideClient.server.ts`'s tRPC equivalent: when the app is
+ * REST API client for use in server-side (loader/action) code. When the app is
  * configured to proxy to a remote backend (`BACKEND` is a URL), requests are
  * forwarded over HTTP; otherwise the REST handler is invoked in-process,
  * without going over the network.

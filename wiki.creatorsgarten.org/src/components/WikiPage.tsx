@@ -1,11 +1,12 @@
 import {
   Html,
-  MarkdownCustomComponents,
+  type MarkdownCustomComponents,
   isWikiLink,
 } from '@contentsgarten/html'
 import type { GetPageResult } from 'contentsgarten'
-import { FC, ReactNode, Suspense, lazy, useState } from 'react'
-import { TrpcProvider, trpc } from '../utils/trpc'
+import { type FC, type ReactNode, Suspense, lazy, useState } from 'react'
+import { useQuery } from '@tanstack/react-query'
+import { ApiProvider, pageQueryKey, restClient } from '../utils/restClient'
 import { clsx } from 'clsx'
 import { Icon as Iconify } from 'react-iconify-icon-wrapper'
 
@@ -17,17 +18,28 @@ export interface WikiPage {
 
 export const WikiPage: FC<WikiPage> = (props) => {
   return (
-    <TrpcProvider>
+    <ApiProvider>
       <WikiPageInner {...props} />
-    </TrpcProvider>
+    </ApiProvider>
   )
 }
 export const WikiPageInner: FC<WikiPage> = (props) => {
   const stalePage = props.page
-  const freshPageQuery = trpc.view.useQuery({
-    pageRef: stalePage.pageRef,
-    revalidate: true,
-    render: true,
+  const freshPageQuery = useQuery({
+    queryKey: pageQueryKey(stalePage.pageRef),
+    queryFn: async () => {
+      const { data, error } = await restClient.GET('/page', {
+        params: {
+          query: {
+            pageRef: stalePage.pageRef,
+            revalidate: 'true',
+            render: 'true',
+          },
+        },
+      })
+      if (error) throw error
+      return data
+    },
   })
   const page = freshPageQuery.data ?? stalePage
   const [lastSavedRevision, setLastSavedRevision] = useState('')

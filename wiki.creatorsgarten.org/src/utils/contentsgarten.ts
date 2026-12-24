@@ -1,4 +1,8 @@
-import { createContentsgarten } from 'contentsgarten'
+import {
+  createContentsgarten,
+  handleContentsgartenRestRequest,
+  testing,
+} from 'contentsgarten'
 import type { Contentsgarten } from 'contentsgarten'
 import { Env } from 'lazy-strict-env'
 import { z } from 'zod'
@@ -6,7 +10,7 @@ import { z } from 'zod'
 export const config = {
   testing: Env(
     z.object({
-      BACKEND: z.enum(['production', 'real']).default('real'),
+      BACKEND: z.enum(['production', 'real', 'fake']).default('real'),
     }),
   ),
   credentials: Env(
@@ -21,6 +25,12 @@ let instance: Contentsgarten | undefined
 
 export function getInstance() {
   if (instance) {
+    return instance
+  }
+  if (config.testing.BACKEND === 'fake') {
+    // Reads from `.data/contents` and `fixtures/contents`, and requires no
+    // credentials. Used for local development and testing.
+    instance = testing.createFakeInstance({ pageFileExtension: '.md' })
     return instance
   }
   const contentsgarten = createContentsgarten({
@@ -70,6 +80,17 @@ export function getInstance() {
   })
   instance = contentsgarten
   return contentsgarten
+}
+
+let restHandler: ((request: Request) => Promise<Response>) | undefined
+
+/** Handles a request to the REST API, which is mounted at `/api/wiki`. */
+export async function handleRestRequest(request: Request) {
+  if (config.testing.BACKEND === 'production') {
+    return proxyToProduction(request)
+  }
+  restHandler ??= handleContentsgartenRestRequest(getInstance(), '/api/wiki')
+  return restHandler(request)
 }
 
 /**

@@ -51,7 +51,7 @@ const SearchResult = z.object({
     z.object({
       lastModified: z.date().nullable(),
       pageRef: z.string(),
-      frontMatter: z.record(z.any()),
+      frontMatter: z.record(z.string(), z.any()),
     }),
   ),
   explain: z.any().optional(),

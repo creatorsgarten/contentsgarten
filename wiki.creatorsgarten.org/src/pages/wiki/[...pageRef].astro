@@ -1,24 +1,17 @@
 ---
 import BaseLayout from '$layouts/base.astro'
-import { localLink } from '@contentsgarten/server-utils'
-import { config, getInstance } from '../../utils/contentsgarten'
 import { WikiPage } from '$components/WikiPage'
-import { createTRPCProxyClient, httpLink } from '@trpc/react-query'
-import { ContentsgartenRouter } from 'contentsgarten'
+import { serverRestClient } from '../../utils/serverRestClient'
 
 const { pageRef } = Astro.params
-const client = createTRPCProxyClient<ContentsgartenRouter>({
-  links: [
-    config.testing.BACKEND === 'production'
-      ? httpLink({ url: 'https://wiki.creatorsgarten.org' })
-      : localLink(ContentsgartenRouter, getInstance().createContext({})),
-  ],
+const { data: page, error } = await serverRestClient.GET('/page', {
+  params: {
+    query: { pageRef: String(pageRef), withFile: 'false', render: 'true' },
+  },
 })
-const page = await client.view.query({
-  pageRef: String(pageRef),
-  withFile: false,
-  render: true,
-})
+if (!page) {
+  throw new Error(`Unable to load page: ${JSON.stringify(error)}`)
+}
 if (
   page.status === 301 &&
   page.targetPageRef &&

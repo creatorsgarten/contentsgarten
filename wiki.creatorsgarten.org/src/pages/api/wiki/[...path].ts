@@ -1,15 +1,4 @@
 import type { APIRoute } from 'astro'
-import { handleContentsgartenRestRequest } from 'contentsgarten'
-import {
-  config,
-  getInstance,
-  proxyToProduction,
-} from '../../../utils/contentsgarten'
+import { handleRestRequest } from '../../../utils/contentsgarten'
 
-export const ALL: APIRoute = async ({ request }) => {
-  if (config.testing.BACKEND === 'production') {
-    return proxyToProduction(request)
-  }
-
-  return handleContentsgartenRestRequest(getInstance(), '/api/wiki')(request)
-}
+export const ALL: APIRoute = ({ request }) => handleRestRequest(request)

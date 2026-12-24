@@ -1,4 +1,4 @@
-import { FC, useId, useState } from 'react'
+import { type FC, useId, useState } from 'react'
 import { Icon } from 'react-iconify-icon-wrapper'
 import { JoyUiProvider } from 'src/utils/joy'
 
@@ -12,7 +12,8 @@ import Stack from '@mui/joy/Stack'
 import Button from '@mui/joy/Button'
 import { useAuth } from 'src/utils/useAuth'
 import { auth } from 'src/utils/auth'
-import { trpc } from 'src/utils/trpc'
+import { pageQueryKey, restClient } from 'src/utils/restClient'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 
 export interface Editor {
   page: GetPageResult
@@ -20,22 +21,41 @@ export interface Editor {
   onSave: (newRevision: string) => void
 }
 export const Editor: FC<Editor> = (props) => {
-  const context = trpc.useContext()
+  const queryClient = useQueryClient()
   const labelId = useId()
   const descriptionId = useId()
   const [open, setOpen] = useState(false)
-  const editPermission = trpc.getEditPermission.useQuery({
-    pageRef: props.page.pageRef,
+  const editPermission = useQuery({
+    queryKey: ['contentsgarten', 'page-permission', props.page.pageRef],
+    queryFn: async () => {
+      const { data, error } = await restClient.GET('/page-permission', {
+        params: { query: { pageRef: props.page.pageRef } },
+      })
+      if (error) throw error
+      return data
+    },
   })
   const editable = !!editPermission.data?.granted
-  const saveMutation = trpc.save.useMutation({
+  const saveMutation = useMutation({
+    mutationFn: async (vars: { newContent: string; oldRevision?: string }) => {
+      const { data, error } = await restClient.PUT('/page', {
+        params: { query: { pageRef: props.page.pageRef } },
+        body: vars,
+      })
+      if (error) {
+        throw new Error('error' in error ? error.error : JSON.stringify(error))
+      }
+      return data
+    },
     onError: (error) => {
       console.error(error)
       alert('Error saving page: ' + String(error))
     },
     onSuccess: (result) => {
-      context.view.invalidate()
-      props.onSave(result.revision)
+      queryClient.invalidateQueries({
+        queryKey: pageQueryKey(props.page.pageRef),
+      })
+      props.onSave(result.revision ?? '')
     },
   })
   const [baseFile, setBaseFile] = useState(props.file)
@@ -44,7 +64,6 @@ export const Editor: FC<Editor> = (props) => {
     return saveMutation.mutateAsync({
       oldRevision: baseFile.revision,
       newContent: content,
-      pageRef: props.page.pageRef,
     })
   }
   if (baseFile.content !== props.file.content && content === baseFile.content) {
@@ -138,7 +157,7 @@ export const Editor: FC<Editor> = (props) => {
                 <Button
                   sx={{ gap: 0.5 }}
                   disabled={!editable || content === baseFile.content}
-                  loading={saveMutation.isLoading}
+                  loading={saveMutation.isPending}
                   onClick={save}
                 >
                   <Icon icon="mdi:check" /> Save

@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import { auth } from './auth'
-import { trpc } from './trpc'
+import { restClient } from './restClient'
 
 export function useAuth() {
   const authStateQuery = useQuery({
@@ -10,7 +10,13 @@ export function useAuth() {
       return auth.getCurrentUser()
     },
   })
-  const userInfoQuery = trpc.userInfo.useQuery(undefined, {
+  const userInfoQuery = useQuery({
+    queryKey: ['contentsgarten', 'user'],
+    queryFn: async () => {
+      const { data, error } = await restClient.GET('/user')
+      if (error) throw error
+      return data
+    },
     enabled: !!authStateQuery.data,
   })
   return {

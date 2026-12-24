@@ -36,11 +36,17 @@ jobs:
       - name: Run Playwright tests
         run: pnpm exec playwright test
         working-directory: contentsgarten.netlify.app
+      - name: Run Playwright tests (wiki.creatorsgarten.org)
+        if: ${{ !cancelled() }}
+        run: pnpm exec playwright test
+        working-directory: wiki.creatorsgarten.org
       - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: playwright-report
-          path: contentsgarten.netlify.app/playwright-report/
+          path: |
+            contentsgarten.netlify.app/playwright-report/
+            wiki.creatorsgarten.org/playwright-report/
           retention-days: 30
       - uses: dtinth/action-upload-to-firebase-storage@main
         if: always()

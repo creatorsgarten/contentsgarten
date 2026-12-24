@@ -112,7 +112,7 @@ const FileEditor: FC<FileEditor> = (props) => {
 
   return (
     <Editable
-      saving={save.isLoading}
+      saving={save.isPending}
       onSave={async () => {
         try {
           await save.mutateAsync({

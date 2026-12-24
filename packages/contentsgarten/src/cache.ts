@@ -32,5 +32,7 @@ export async function invalidateCache(
   ctx: ContentsgartenRequestContext,
   cacheKey: string,
 ) {
-  await ctx.app.queryClient.invalidateQueries(['cache', cacheKey])
+  await ctx.app.queryClient.invalidateQueries({
+    queryKey: ['cache', cacheKey],
+  })
 }

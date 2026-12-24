@@ -4,38 +4,33 @@
   "version": "0.1.4-next.0",
   "private": true,
   "scripts": {
-    "dev": "astro dev",
+    "dev": "pnpm run generate-types && astro dev",
     "start": "astro dev",
-    "build": "astro build",
+    "build": "pnpm run generate-types && astro build",
     "preview": "astro preview",
-    "astro": "astro"
+    "astro": "astro",
+    "generate-types": "openapi-typescript ../packages/contentsgarten/dist/openapi.json -o src/utils/contentsgarten-openapi-schema.d.ts"
   },
   "dependencies": {
     "@astrojs/node": "^9.0.0",
     "@astrojs/react": "^4.0.0",
     "@astrojs/tailwind": "^5.0.0",
-    "@babel/core": "^8.0.0",
     "@contentsgarten/client-utils": "workspace:*",
     "@contentsgarten/html": "workspace:*",
-    "@contentsgarten/server-utils": "workspace:*",
     "@emotion/react": "^11.10.6",
     "@emotion/styled": "^11.10.6",
     "@mui/joy": "5.0.0-beta.52",
     "@sentry/astro": "^11.0.0",
     "@tailwindcss/typography": "^0.5.3",
-    "@tanstack/react-query": "^4.26.1",
-    "@trpc/client": "^10.16.0",
-    "@trpc/react-query": "^10.16.0",
-    "@trpc/server": "^10.16.0",
+    "@tanstack/react-query": "^5.0.0",
     "@types/react": "^18.0.28",
     "@types/react-dom": "^18.0.11",
     "astro": "^5.0.0",
     "clsx": "^2.0.0",
     "contentsgarten": "workspace:*",
-    "cookie": "^0.7.0",
     "firebase": "^10.0.0",
     "lazy-strict-env": "^0.3.1",
-    "openapi-trpc": "^0.2.0",
+    "openapi-fetch": "^0.17.0",
     "postcss": "^8.4.21",
     "react": "^18.0.0",
     "react-dom": "^18.0.0",
@@ -44,6 +39,7 @@
     "zod": "^4.0.0"
   },
   "devDependencies": {
-    "@types/cookie": "^1.0.0"
+    "@playwright/test": "~1.64.0",
+    "openapi-typescript": "^7.13.0"
   }
 }

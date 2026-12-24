@@ -39,7 +39,7 @@ export const GetPageResult = z.object({
       ),
     })
     .optional(),
-  frontMatter: z.record(z.any()),
+  frontMatter: z.record(z.string(), z.any()),
   lastModified: z.string().optional(),
   lastModifiedBy: z.array(z.string()).optional(),
 })

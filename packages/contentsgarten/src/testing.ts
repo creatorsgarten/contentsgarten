@@ -3,6 +3,7 @@ import fs from 'fs'
 import path from 'path'
 import { Contentsgarten } from './Contentsgarten'
 import { ContentsgartenAuth } from './ContentsgartenAuth'
+import type { ContentsgartenConfig } from './ContentsgartenConfig'
 import { ContentsgartenPageDatabase } from './ContentsgartenPageDatabase'
 import { ContentsgartenStorage } from './ContentsgartenStorage'
 import { ContentsgartenTeamResolver } from './ContentsgartenTeamResolver'
@@ -120,13 +121,16 @@ export namespace testing {
     }
   }
 
-  export function createFakeInstance() {
+  export function createFakeInstance(
+    options: Pick<ContentsgartenConfig, 'pageFileExtension'> = {},
+  ) {
     const contentsgarten = new Contentsgarten({
       storage: createFakeStorage(),
       auth: createFakeAuth(),
       teamResolver: createFakeTeamResolver(),
       pageDatabase: createFakePageDatabase(),
       authorizer: () => ({ granted: true }),
+      ...options,
     })
     return contentsgarten
   }

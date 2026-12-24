@@ -13,7 +13,6 @@ import {
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { useState } from 'react'
 import { AuthBar, AuthProvider } from './auth/client'
-import { trpc, trpcReactClient } from './utils/trpc'
 import { isTestMode } from './utils/isTestMode.server'
 
 export function links() {
@@ -46,17 +45,15 @@ export default function App() {
         />
       </head>
       <body>
-        <trpc.Provider client={trpcReactClient} queryClient={queryClient}>
-          <QueryClientProvider client={queryClient}>
-            <AuthProvider>
-              <Outlet />
-              <AuthBar />
-              <ScrollRestoration />
-              <Scripts />
-              <LiveReload />
-            </AuthProvider>
-          </QueryClientProvider>
-        </trpc.Provider>
+        <QueryClientProvider client={queryClient}>
+          <AuthProvider>
+            <Outlet />
+            <AuthBar />
+            <ScrollRestoration />
+            <Scripts />
+            <LiveReload />
+          </AuthProvider>
+        </QueryClientProvider>
       </body>
     </html>
   )

@@ -1,6 +1,10 @@
 import { initTRPC } from '@trpc/server'
 import type { ContentsgartenRequestContext } from './ContentsgartenContext'
-import { OperationMeta } from 'openapi-trpc'
+
+export interface OperationMeta {
+  /** Short description of what the procedure does */
+  summary?: string
+}
 
 export const t = initTRPC
   .context<ContentsgartenRequestContext>()

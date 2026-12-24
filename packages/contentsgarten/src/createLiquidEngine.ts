@@ -1,6 +1,5 @@
 import type { ContentsgartenRequestContext } from './ContentsgartenContext'
-import type { FS } from 'liquidjs/dist/src/fs/fs'
-import { Liquid } from 'liquidjs'
+import { Liquid, type FS } from 'liquidjs'
 import { extname, resolve } from 'path'
 
 export interface PageContentLoader {
