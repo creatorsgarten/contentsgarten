@@ -265,8 +265,8 @@ importers:
         specifier: ^10.4.14
         version: 10.7.1(postcss@8.5.35)
       cookie:
-        specifier: ^0.7.0
-        version: 0.7.2
+        specifier: ^2.0.0
+        version: 2.0.2
       eslint:
         specifier: ^10.0.0
         version: 10.17.0(jiti@1.21.7)(supports-color@10.2.2)
@@ -4537,6 +4537,10 @@ packages:
   cookie@1.1.1:
     resolution: {integrity: sha512-ei8Aos7ja0weRpFzJnEA9UHJ/7XQmqglbRwnf2ATjcB9Wq874VKH9kfjjirM6UhU2/E5fFYadylyhFldcqSidQ==}
     engines: {node: '>=18'}
+
+  cookie@2.0.2:
+    resolution: {integrity: sha512-SL0cVuEdETEp7pN0FuZb01toc3vnODEfVUCooxG1SJN0yIirh7JMb9X9bvfCFf0vzzbT68RdbKDHYTiWy7a7iw==}
+    engines: {node: '>=22'}
 
   core-js-compat@3.52.0:
     resolution: {integrity: sha512-Lms1atqlfKPJyc4eB3hMYNoRUWBa8lyg2TyZwff2NdnGTLciuOLpJfnvaurfb/5L3pZDiqiXvJ6VHj2SQhVUuw==}
@@ -12583,6 +12587,8 @@ snapshots:
   cookie@0.7.2: {}
 
   cookie@1.1.1: {}
+
+  cookie@2.0.2: {}
 
   core-js-compat@3.52.0:
     dependencies:
