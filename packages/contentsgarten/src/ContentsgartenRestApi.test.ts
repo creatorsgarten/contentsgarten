@@ -25,6 +25,20 @@ function req(
 }
 
 describe('ContentsgartenRestApi', () => {
+  test('GET /openapi/json — describes parameters and responses', async () => {
+    const app = createApp()
+    const res = await req(app, 'GET', '/openapi/json')
+    expect(res.status).toBe(200)
+    const spec = await res.json()
+    const getPage = spec.paths['/page'].get
+    expect(getPage.parameters.map((p: { name: string }) => p.name)).toContain(
+      'pageRef',
+    )
+    expect(
+      getPage.responses['200'].content['application/json'].schema.properties,
+    ).toHaveProperty('rendered')
+  })
+
   test('GET /about', async () => {
     const app = createApp()
     const res = await req(app, 'GET', '/about')

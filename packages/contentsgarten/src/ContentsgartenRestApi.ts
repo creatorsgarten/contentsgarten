@@ -2,7 +2,6 @@ import { openapi } from '@elysiajs/openapi'
 import { Elysia } from 'elysia'
 import { omit } from 'lodash-es'
 import { z } from 'zod'
-import { zodToJsonSchema } from 'zod-to-json-schema'
 import { Contentsgarten } from './Contentsgarten'
 import { User } from './ContentsgartenAuth'
 import { PageDatabaseSearch } from './ContentsgartenPageDatabase'
@@ -67,7 +66,22 @@ export function createContentsgartenRestApp(core: Contentsgarten, prefix = '') {
   return new Elysia({ prefix })
     .use(
       openapi({
-        mapJsonSchema: { zod: zodToJsonSchema },
+        mapJsonSchema: {
+          zod: (schema: z.ZodType) =>
+            z.toJSONSchema(schema, {
+              target: 'draft-7',
+              io: 'input',
+              // `z.date()` has no JSON Schema equivalent; it is serialized as an
+              // ISO 8601 string.
+              unrepresentable: 'any',
+              override: ({ zodSchema, jsonSchema }) => {
+                if (zodSchema._zod.def.type === 'date') {
+                  jsonSchema.type = 'string'
+                  jsonSchema.format = 'date-time'
+                }
+              },
+            }),
+        },
         documentation: {
           info: { title: 'Contentsgarten', version: '1' },
           components: {

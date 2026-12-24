@@ -198,7 +198,6 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        /** @enum {number} */
                         status: 200 | 301 | 404 | 500;
                         pageRef: string;
                         targetPageRef?: string;
@@ -341,7 +340,7 @@ export interface operations {
                         [key: string]: string | string[] | true;
                     };
                     /** @description Only return pages with this prefix. The prefix must end with a slash. */
-                    prefix?: string & (unknown & unknown);
+                    prefix?: string & (string);
                     /** @description Only return pages with these refs. Can be an array. */
                     pageRef?: string | string[];
                 };
@@ -361,6 +360,7 @@ export interface operations {
                     "application/json": {
                         count: number;
                         results: {
+                            /** Format: date-time */
                             lastModified: string | null;
                             pageRef: string;
                             frontMatter: {

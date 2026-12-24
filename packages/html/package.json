@@ -12,7 +12,8 @@
   ],
   "scripts": {
     "build": "tsup src/index.tsx --format esm --dts",
-    "dev": "pnpm run build --watch"
+    "dev": "pnpm run build --watch",
+    "test": "vitest run"
   },
   "keywords": [],
   "author": "Thai Pangsakulyanont <dtinth@spacet.me>",
