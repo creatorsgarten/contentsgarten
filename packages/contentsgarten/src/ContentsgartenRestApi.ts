@@ -186,7 +186,9 @@ export function createContentsgartenRestApp(core: Contentsgarten, prefix = '') {
         const result = await ctx.app.storage.putFile(ctx, filePath, {
           content: Buffer.from(body.newContent),
           revision: body.oldRevision,
-          message: `Update page ${pageRef}`,
+          message:
+            `Update page ${pageRef}` +
+            (body.summary ? `: ${body.summary}` : ''),
           userId,
         })
         await savePageToDatabase(ctx, pageRef, {
@@ -201,6 +203,12 @@ export function createContentsgartenRestApp(core: Contentsgarten, prefix = '') {
       {
         query: z.object({ pageRef: PageRef }),
         body: z.object({
+          summary: z
+            .string()
+            .max(300)
+            .regex(/^[^\r\n]*$/, 'Must be a single line')
+            .optional()
+            .describe('What changed and why. Added to the commit message.'),
           newContent: z.string(),
           oldRevision: z.string().optional(),
         }),

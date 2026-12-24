@@ -101,6 +101,71 @@ describe('ContentsgartenRestApi', () => {
     expect(viewed.file.content).toContain('Hello from the REST API')
   })
 
+  describe('PUT /page — summary', () => {
+    async function save(body: Record<string, unknown>) {
+      const instance = testing.createFakeInstance()
+      const messages: string[] = []
+      const { storage } = instance.createContext({}).app
+      const putFile = storage.putFile
+      storage.putFile = (ctx, path, options) => {
+        messages.push(options.message)
+        return putFile(ctx, path, options)
+      }
+      const app = createContentsgartenRestApp(instance)
+      const res = await req(app, 'PUT', '/page?pageRef=RestApiTest%2FSummary', {
+        auth: 'fake:1',
+        body: { newContent: 'Hello', ...body },
+      })
+      return { status: res.status, messages }
+    }
+
+    test('goes into the commit message', async () => {
+      expect(await save({ summary: 'Say hello' })).toEqual({
+        status: 200,
+        messages: ['Update page RestApiTest/Summary: Say hello'],
+      })
+    })
+
+    test('is optional', async () => {
+      expect((await save({})).messages).toEqual([
+        'Update page RestApiTest/Summary',
+      ])
+    })
+
+    test('cannot add lines, such as another co-author', async () => {
+      expect(
+        await save({ summary: 'Hi\n\nCo-authored-by: X <1+x@example.com>' }),
+      ).toEqual({ status: 422, messages: [] })
+    })
+  })
+
+  test.each([
+    ['invalid YAML', '---\ntitle: "unclosed\n---\nHello'],
+    ['JavaScript', '---js\n{ title: globalThis.pwned = "yes" }\n---\nHello'],
+  ])(
+    'a page with %s in its front matter can be saved, viewed and fixed',
+    async (name, broken) => {
+      const app = createApp()
+      const url = `/page?pageRef=RestApiTest%2FBroken${name.replace(' ', '')}`
+      const save = async (newContent: string) =>
+        (await req(app, 'PUT', url, { auth: 'fake:1', body: { newContent } }))
+          .status
+      const view = async () => (await req(app, 'GET', url)).json()
+
+      expect(await save(broken)).toBe(200)
+      // The error must not go away when the page is viewed again.
+      for (let i = 0; i < 2; i++) {
+        const page = await view()
+        expect(page.status).toBe(500)
+        expect(page.file.content).toBe(broken)
+      }
+      expect(globalThis).not.toHaveProperty('pwned')
+
+      expect(await save('Hello')).toBe(200)
+      expect((await view()).status).toBe(200)
+    },
+  )
+
   test('PUT /page — unauthenticated is forbidden', async () => {
     const app = createApp()
     const res = await req(app, 'PUT', '/page?pageRef=RestApiTest%2FNoAuth', {

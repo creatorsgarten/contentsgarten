@@ -75,7 +75,7 @@ export async function getPage(
       const page = await getPage(pageRef, false)
       const content = page.data?.contents
       if (!content) return null
-      return matter(content).content
+      return parsePage(content).content
     },
   })
   engine.registerFilter('get_page', (pageRef: string) => {
@@ -87,7 +87,7 @@ export async function getPage(
       exists: promise.then((page) => !!page.data),
       data: promise.then((page) => {
         if (!page.data) return
-        return matter(page.data.contents).data
+        return parsePage(page.data.contents).data
       }),
       toString() {
         return `[Page ${pageRef}]`
@@ -140,11 +140,11 @@ export async function getPage(
       } as const
     }
     try {
-      const pageData = matter(pageFile.data.contents).data
+      const pageData = parsePage(pageFile.data.contents).data
       if (pageData.redirect && PageRefRegex.test(pageData.redirect)) {
         const target = await getPage(pageData.redirect, false)
         if (target.data) {
-          const targetPageData = matter(target.data.contents).data
+          const targetPageData = parsePage(target.data.contents).data
           if (targetPageData.redirect !== pageRef) {
             return {
               content: `Redirecting to [[${pageData.redirect}]]...`,
@@ -287,7 +287,7 @@ export async function savePageToDatabase(
             lastModifiedBy: getFileResult.lastModifiedBy ?? [],
             aux: getAux(
               pageRef,
-              matter(getFileResult.content.toString('utf8')).data,
+              parsePageOrIgnore(getFileResult.content.toString('utf8')).data,
             ),
           }
         : {
@@ -298,6 +298,36 @@ export async function savePageToDatabase(
           },
     ),
   )
+}
+
+/**
+ * Splits a page into its front matter and content. Throws if the front matter
+ * is not valid YAML.
+ *
+ * Passing options turns off gray-matter's cache. The cache keeps the unparsed
+ * file when parsing fails, so the error would only be thrown the first time.
+ */
+function parsePage(contents: string) {
+  return matter(contents, {
+    engines: {
+      // gray-matter runs front matter that starts with `---js` as code.
+      javascript: () => {
+        throw new Error('JavaScript front matter is not supported')
+      },
+    },
+  })
+}
+
+/**
+ * Like `parsePage`, but treats invalid front matter as empty. A page with a
+ * mistake in it must still load and save, or nobody could fix or undo it.
+ */
+function parsePageOrIgnore(contents: string): { data: Record<string, any> } {
+  try {
+    return parsePage(contents)
+  } catch {
+    return { data: {} }
+  }
 }
 
 function getAux(pageRef: string, frontMatter: any): PageAuxiliaryData {
