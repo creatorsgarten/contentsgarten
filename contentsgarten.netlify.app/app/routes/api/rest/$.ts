@@ -1,6 +1,6 @@
 import type { ActionArgs, LoaderArgs } from '@remix-run/node'
 import { handleContentsgartenRestRequest } from 'contentsgarten'
-import cookie from 'cookie'
+import { parseCookie } from 'cookie'
 import { config, getInstance } from '../contentsgarten/$action'
 
 /**
@@ -39,7 +39,7 @@ async function handleRequest(args: LoaderArgs | ActionArgs) {
     return response
   }
 
-  const parsed = cookie.parse(request.headers.get('Cookie') || '')
+  const parsed = parseCookie(request.headers.get('Cookie') || '')
   const tokenFromCookie = parsed['contentsgarten_id_token']
   if (tokenFromCookie && !request.headers.get('Authorization')) {
     request.headers.set('Authorization', `Bearer ${tokenFromCookie}`)

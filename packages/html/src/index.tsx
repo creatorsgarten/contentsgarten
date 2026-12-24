@@ -1,5 +1,15 @@
-import parse, { HTMLReactParserOptions, domToReact } from 'html-react-parser'
-import { Children, FC, HTMLAttributes, useMemo } from 'react'
+import parse, {
+  type DOMNode,
+  type HTMLReactParserOptions,
+  domToReact,
+} from 'html-react-parser'
+import {
+  Children,
+  type FC,
+  type HTMLAttributes,
+  type ReactElement,
+  useMemo,
+} from 'react'
 
 type DirectiveType = 'containerDirective' | 'leafDirective' | 'textDirective'
 
@@ -18,8 +28,8 @@ export interface Html {
   className?: string
   html: string
   customComponents?: MarkdownCustomComponents
-  renderLink?: (props: LinkProps) => JSX.Element
-  renderImage?: (props: HTMLAttributes<HTMLImageElement>) => JSX.Element
+  renderLink?: (props: LinkProps) => ReactElement
+  renderImage?: (props: HTMLAttributes<HTMLImageElement>) => ReactElement
 }
 
 export function isWikiLink(props: { href: string }) {
@@ -40,20 +50,22 @@ export const Html: FC<Html> = (props) => {
         if (domNode.name === 'img') return replaceImage()
 
         function replaceImage() {
-          const element = Children.only(domToReact([domNode], {
-            ...options,
-            replace(node) {
-              if (
-                node.type === 'tag' &&
-                'name' in node &&
-                node.name === 'img'
-              ) {
-                // Don't replace links twice.
-                return
-              }
-              return options.replace?.(node)
-            }
-          }))
+          const element = Children.only(
+            domToReact([domNode], {
+              ...options,
+              replace(node, index) {
+                if (
+                  node.type === 'tag' &&
+                  'name' in node &&
+                  node.name === 'img'
+                ) {
+                  // Don't replace links twice.
+                  return
+                }
+                return options.replace?.(node, index)
+              },
+            }),
+          )
           if (typeof element !== 'object') return
           return props.renderImage?.(element.props) || undefined
         }
@@ -64,7 +76,7 @@ export const Html: FC<Html> = (props) => {
           const link = Children.only(
             domToReact([domNode], {
               ...options,
-              replace(node) {
+              replace(node, index) {
                 if (
                   node.type === 'tag' &&
                   'name' in node &&
@@ -73,7 +85,7 @@ export const Html: FC<Html> = (props) => {
                   // Don't replace links twice.
                   return
                 }
-                return options.replace?.(node)
+                return options.replace?.(node, index)
               },
             }),
           )
@@ -88,7 +100,7 @@ export const Html: FC<Html> = (props) => {
           if (!definition) return
           const label = attribs.label
           const attributes = attribs.attributes
-          const reactChildren = domToReact(children, options)
+          const reactChildren = domToReact(children as DOMNode[], options)
           return (
             <MarkdownCustomComponent
               Component={definition}

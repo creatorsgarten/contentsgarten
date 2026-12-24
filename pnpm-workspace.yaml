@@ -4,6 +4,7 @@ packages:
   - 'wiki.creatorsgarten.org'
 
 allowBuilds:
+  '@firebase/util': false
   '@sentry/cli': true
   deasync: true
   esbuild: true

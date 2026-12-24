@@ -3,7 +3,7 @@ import { defineConfig } from 'astro/config'
 import sentry from '@sentry/astro'
 import node from '@astrojs/node'
 import react from '@astrojs/react'
-import tailwind from '@astrojs/tailwind'
+import tailwindcss from '@tailwindcss/vite'
 
 // https://astro.build/config
 export default defineConfig({
@@ -12,18 +12,16 @@ export default defineConfig({
     mode: 'standalone',
   }),
   integrations: [
-    tailwind(),
     react(),
+    // The DSN is set in `sentry.client.config.ts` and `sentry.server.config.ts`
     sentry({
-      dsn: 'https://2adf8e5d748fd0b91803700de355d8bf@o4506355720323072.ingest.sentry.io/4506405274058752',
-      sourceMapsUploadOptions: {
-        project: 'contentsgarten',
-        authToken: process.env.SENTRY_AUTH_TOKEN,
-      },
+      project: 'contentsgarten',
+      authToken: process.env.SENTRY_AUTH_TOKEN,
     }),
   ],
 
   vite: {
+    plugins: [tailwindcss()],
     ssr: {
       external: ['contentsgarten', '@contentsgarten/html'],
     },

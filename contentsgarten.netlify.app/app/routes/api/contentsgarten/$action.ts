@@ -1,6 +1,6 @@
 import type { ActionArgs, LoaderArgs } from '@remix-run/node'
 import type { Contentsgarten } from 'contentsgarten'
-import cookie from 'cookie'
+import { parseCookie } from 'cookie'
 import { Env } from 'lazy-strict-env'
 import { z } from 'zod'
 
@@ -119,7 +119,7 @@ async function handleRequest(args: LoaderArgs | ActionArgs) {
   }
 
   const { request } = args
-  const parsed = cookie.parse(request.headers.get('Cookie') || '')
+  const parsed = parseCookie(request.headers.get('Cookie') || '')
   const tokenFromCookie = parsed['contentsgarten_id_token']
   if (tokenFromCookie && !request.headers.get('Authorization')) {
     request.headers.set('Authorization', `Bearer ${tokenFromCookie}`)
