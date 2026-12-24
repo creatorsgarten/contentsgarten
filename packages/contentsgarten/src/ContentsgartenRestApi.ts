@@ -191,31 +191,39 @@ export function createContentsgartenRestApp(core: Contentsgarten, prefix = '') {
       async ({ ctx, query, body, status }) => {
         const pageRef = query.pageRef
         const filePath = pageRefToFilePath(ctx, pageRef)
-        const authState = await resolveAuthState(ctx)
+        const authState = await ctx.perf.measure('resolveAuthState', () =>
+          resolveAuthState(ctx),
+        )
         const userId = authState.authenticated ? authState.user.id : undefined
-        const authz = await authorize(ctx, authState, pageRef)
+        const authz = await ctx.perf.measure('authorize', () =>
+          authorize(ctx, authState, pageRef),
+        )
         if (!authz.granted) {
           return status(403, {
             error: `You are not allowed to edit this page: ${authz.reason}`,
           })
         }
-        const result = await ctx.app.storage.putFile(ctx, filePath, {
-          content: Buffer.from(body.newContent),
-          revision: body.oldRevision,
-          message:
-            `Update page ${pageRef}` +
-            (body.summary ? `: ${body.summary}` : ''),
-          userId,
-          coAuthor: body.coAuthor,
-        })
+        const result = await ctx.perf.measure('putFile', () =>
+          ctx.app.storage.putFile(ctx, filePath, {
+            content: Buffer.from(body.newContent),
+            revision: body.oldRevision,
+            message:
+              `Update page ${pageRef}` +
+              (body.summary ? `: ${body.summary}` : ''),
+            userId,
+            coAuthor: body.coAuthor,
+          }),
+        )
         await savePageToDatabase(ctx, pageRef, {
           content: Buffer.from(body.newContent),
           revision: result.revision,
           lastModified: result.lastModified,
           lastModifiedBy: result.lastModifiedBy,
         })
-        await invalidateCachedPageFile(ctx, pageRef)
-        return { revision: result.revision }
+        await ctx.perf.measure('invalidateCachedPageFile', () =>
+          invalidateCachedPageFile(ctx, pageRef),
+        )
+        return { revision: result.revision, perf: ctx.perf.toMessageArray() }
       },
       {
         query: z.object({ pageRef: PageRef }),
@@ -231,7 +239,10 @@ export function createContentsgartenRestApp(core: Contentsgarten, prefix = '') {
           oldRevision: z.string().optional(),
         }),
         response: {
-          200: z.object({ revision: z.string().optional() }),
+          200: z.object({
+            revision: z.string().optional(),
+            perf: z.array(z.string()).optional(),
+          }),
           403: z.object({ error: z.string() }),
         },
         detail: { summary: 'Attempts to save changes to a page' },

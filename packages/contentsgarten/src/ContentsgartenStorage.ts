@@ -105,25 +105,34 @@ export class GitHubStorage implements ContentsgartenStorage {
     path: string,
     options: PutFileOptions,
   ): Promise<PutFileResult> {
-    const octokit = await resolveOctokit(ctx, this.config.app, this.config.repo)
+    const octokit = await ctx.perf.measure('resolveOctokit', () =>
+      resolveOctokit(ctx, this.config.app, this.config.repo),
+    )
     const { owner, repo } = this
-    const { data } = await octokit.rest.repos.createOrUpdateFileContents({
-      owner,
-      repo,
-      path,
-      branch: this.config.branch,
-      sha: options.revision,
-      content: options.content.toString('base64'),
-      message: formatCommitMessage(options),
-    })
+    const { data } = await ctx.perf.measure('createOrUpdateFileContents', () =>
+      octokit.rest.repos.createOrUpdateFileContents({
+        owner,
+        repo,
+        path,
+        branch: this.config.branch,
+        sha: options.revision,
+        content: options.content.toString('base64'),
+        message: formatCommitMessage(options),
+      }),
+    )
     if (!('content' in data)) {
       throw new Error('No content found')
     }
+    const userId = options.userId
     return {
       revision: data.content!.sha!,
       lastModified: data.commit!.author!.date!,
-      lastModifiedBy: options.userId
-        ? [await resolveGitHubUsernameFromId(ctx, octokit, options.userId)]
+      lastModifiedBy: userId
+        ? [
+            await ctx.perf.measure('resolveGitHubUsernameFromId', () =>
+              resolveGitHubUsernameFromId(ctx, octokit, userId),
+            ),
+          ]
         : [],
     }
   }
