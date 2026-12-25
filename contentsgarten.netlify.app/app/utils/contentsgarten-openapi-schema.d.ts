@@ -165,7 +165,7 @@ export interface operations {
                             id: number;
                             /** @description Display name of the user */
                             name: string;
-                            /** @description Firebase UID */
+                            /** @description ID of the user in the service that they signed in with */
                             uid: string;
                         };
                     } | {

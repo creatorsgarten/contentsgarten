@@ -10,8 +10,7 @@ module.exports = {
   // https://remix.run/docs/en/v1/pages/gotchas#importing-esm-packages
   serverDependenciesToBundle: [
     'lodash-es',
-    'p-memoize',
-    'mimic-fn',
+    'jose',
     '@contentsgarten/html',
     'cookie',
     // Used by @contentsgarten/html

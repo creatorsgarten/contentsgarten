@@ -1,7 +1,7 @@
 import createClient from 'openapi-fetch'
 import { handleContentsgartenRestRequest } from 'contentsgarten'
 import type { paths } from './contentsgarten-openapi-schema'
-import { config, getInstance } from '../routes/api/contentsgarten/$action'
+import { config, getInstance } from '~/utils/contentsgarten.server'
 
 const REST_PREFIX = '/api/rest'
 

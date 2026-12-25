@@ -1,7 +1,7 @@
 import type { ActionArgs, LoaderArgs } from '@remix-run/node'
 import { handleContentsgartenRestRequest } from 'contentsgarten'
 import { parseCookie } from 'cookie'
-import { config, getInstance } from '../contentsgarten/$action'
+import { config, getInstance } from '~/utils/contentsgarten.server'
 
 /**
  * Self-hosts the `contentsgarten` REST API at `/api/rest/*`, mirroring how

@@ -1,12 +1,6 @@
 import { MongoClient } from 'mongodb'
 import { Contentsgarten } from './Contentsgarten'
-import {
-  CompositeAuth,
-  CustomAuth,
-  GitHubFirebaseAuth,
-} from './ContentsgartenAuth'
 import { GitHubStorage } from './ContentsgartenStorage'
-import { GitHubTeamResolver } from './ContentsgartenTeamResolver'
 import { ContentsgartenUserConfig } from './ContentsgartenUserConfig'
 import { GitHubApp } from './GitHubApp'
 import { MongoDBPageDatabase } from './ContentsgartenPageDatabase'
@@ -26,16 +20,7 @@ export function createContentsgarten(
       app: gitHubApp,
     }),
     pageDatabase: new MongoDBPageDatabase(db),
-    auth: new CompositeAuth([
-      ...(config.customJwtAuth ? [new CustomAuth(config.customJwtAuth)] : []),
-      new GitHubFirebaseAuth({
-        gitHub: {
-          app: gitHubApp,
-        },
-        firebase: config.firebase,
-      }),
-    ]),
-    teamResolver: new GitHubTeamResolver(gitHubApp),
+    auth: config.auth,
     pageFileExtension: config.pageFileExtension,
     pageFilePrefix: config.pageFilePrefix,
     authorizer: async (ctx) => {

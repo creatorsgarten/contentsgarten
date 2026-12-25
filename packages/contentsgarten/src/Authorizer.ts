@@ -7,7 +7,6 @@ export interface Authorizer {
 export interface AuthorizerContext {
   user: User
   action: Action
-  gitHub: GitHubHelpers
   claims?: unknown
 }
 
@@ -32,12 +31,4 @@ export type Action = EditAction
 export interface EditAction {
   type: 'edit'
   pageRef: string
-}
-
-export interface GitHubHelpers {
-  isUserInTeam: (
-    user: Pick<User, 'id'>,
-    owner: string,
-    teamSlug: string,
-  ) => Promise<boolean>
 }

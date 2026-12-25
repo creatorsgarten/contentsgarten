@@ -1,1 +1,1 @@
-export { isTestMode } from '../routes/api/contentsgarten/$action'
+export { isTestMode } from '~/utils/contentsgarten.server'

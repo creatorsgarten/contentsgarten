@@ -2,8 +2,9 @@ import {
   createContentsgarten,
   handleContentsgartenRestRequest,
 } from 'contentsgarten'
-import { generateKeyPairSync, sign } from 'node:crypto'
+import { createHmac, generateKeyPairSync, sign } from 'node:crypto'
 import { expect, test } from '@playwright/test'
+import { createSiteAuth } from '../src/utils/auth'
 import { authorizer } from '../src/utils/authorizer'
 
 const site = generateKeyPairSync('rsa', { modulusLength: 2048 })
@@ -11,16 +12,13 @@ const stranger = generateKeyPairSync('rsa', { modulusLength: 2048 })
 
 /** The same setup as the live server, but with a key that this test knows. */
 const wiki = createContentsgarten({
-  firebase: { apiKey: '', authDomain: '', projectId: 'test' },
   github: { auth: { appId: 1, privateKey: '' }, repo: 'a/b', branch: 'main' },
   mongodb: { uri: 'mongodb://localhost' },
-  customJwtAuth: {
-    jwks: {
-      keys: [{ ...site.publicKey.export({ format: 'jwk' }), kid: 'riffy1' }],
-    },
-  },
+  auth: createSiteAuth({
+    keys: [{ ...site.publicKey.export({ format: 'jwk' }), kid: 'riffy1' }],
+  }),
   authorizer,
-} as Parameters<typeof createContentsgarten>[0])
+})
 const handle = handleContentsgartenRestRequest(wiki, '/api/wiki')
 
 const editToken = {
@@ -28,16 +26,29 @@ const editToken = {
   aud: 'https://wiki.creatorsgarten.org',
   scope: 'wiki:edit',
   exp: Math.floor(Date.now() / 1000) + 300,
+  sub: 'someone-id',
   name: 'Someone',
   connections: { github: { id: 1, username: 'someone' } },
 }
 
-function createToken(claims: object, key = site.privateKey) {
-  const encode = (value: object) =>
-    Buffer.from(JSON.stringify(value)).toString('base64url')
-  const data = `${encode({ alg: 'RS256', kid: 'riffy1' })}.${encode(claims)}`
+const siteHeader = { alg: 'RS256', kid: 'riffy1' }
+const encode = (value: object) =>
+  Buffer.from(JSON.stringify(value)).toString('base64url')
+
+function createToken(
+  claims: object,
+  { header = siteHeader as object, key = site.privateKey } = {},
+) {
+  const data = `${encode(header)}.${encode(claims)}`
   const signature = sign('sha256', Buffer.from(data), key)
   return `${data}.${signature.toString('base64url')}`
+}
+
+/** Uses our public key, which anyone can read, as if it were a password. */
+function createTokenFromPublicKey() {
+  const data = `${encode({ ...siteHeader, alg: 'HS256' })}.${encode(editToken)}`
+  const secret = site.publicKey.export({ format: 'pem', type: 'spki' })
+  return `${data}.${createHmac('sha256', secret).update(data).digest('base64url')}`
 }
 
 const send = (method: string, path: string, token?: string) =>
@@ -55,6 +66,14 @@ const send = (method: string, path: string, token?: string) =>
 test('An edit token is enough', async () => {
   const response = await send('GET', 'page-permission', createToken(editToken))
   expect(await response.json()).toMatchObject({ granted: true })
+})
+
+test('An edit token says who the user is', async () => {
+  const response = await send('GET', 'user', createToken(editToken))
+  expect(await response.json()).toEqual({
+    authenticated: true,
+    user: { id: 1, name: 'Someone', uid: 'someone-id' },
+  })
 })
 
 test('The username in an edit token is used', async () => {
@@ -81,13 +100,23 @@ for (const [name, token] of [
   ],
   ['another issuer', createToken({ ...editToken, iss: 'https://example.com' })],
   ['an expired token', createToken({ ...editToken, exp: 1 })],
-  ['a key that is not ours', createToken(editToken, stranger.privateKey)],
+  ['a bad signature', createToken(editToken, { key: stranger.privateKey })],
+  [
+    'an unknown key ID',
+    createToken(editToken, { header: { ...siteHeader, kid: 'other' } }),
+  ],
+  ['no key ID', createToken(editToken, { header: { alg: 'RS256' } })],
+  ['another algorithm', createTokenFromPublicKey()],
+  ['no signature', `${encode({ alg: 'none' })}.${encode(editToken)}.`],
+  ['no GitHub account', createToken({ ...editToken, connections: {} })],
+  ['something that is not a token', 'hello'],
 ] as const) {
   test(`Cannot save with ${name}`, async () => {
     const permission = await send('GET', 'page-permission', token)
-    expect(await permission.text()).not.toContain('"granted":true')
+    expect(permission.status).toBe(200)
+    expect(await permission.json()).toMatchObject({ granted: false })
     const saved = await send('PUT', 'page', token)
-    expect([403, 500]).toContain(saved.status)
+    expect(saved.status).toBe(403)
     expect(await saved.text()).not.toContain('revision')
   })
 }

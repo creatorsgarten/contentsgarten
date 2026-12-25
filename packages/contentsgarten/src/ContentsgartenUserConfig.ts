@@ -1,13 +1,14 @@
-import { JSONWebKeySet } from 'jose'
 import { Authorizer } from './Authorizer'
+import { ContentsgartenAuth } from './ContentsgartenAuth'
 
 export interface ContentsgartenUserConfig {
   github: GitHubUserConfig
-  firebase: FirebaseUserConfig
   mongodb: MongoDBUserConfig
   pageFilePrefix?: string
-  customJwtAuth?: CustomJwtAuthUserConfig
   pageFileExtension?: string
+  /** Finds out who the user is, from the bearer token of a request. */
+  auth: ContentsgartenAuth
+  /** Decides what a user may do. */
   authorizer: Authorizer
 }
 
@@ -20,17 +21,6 @@ interface GitHubUserConfig {
 interface GitHubAppAuthUserConfig {
   appId: number
   privateKey: string
-}
-
-interface FirebaseUserConfig {
-  apiKey: string
-  authDomain: string
-  projectId: string
-}
-
-interface CustomJwtAuthUserConfig {
-  /** JWT public keys */
-  jwks: JSONWebKeySet
 }
 
 interface MongoDBUserConfig {

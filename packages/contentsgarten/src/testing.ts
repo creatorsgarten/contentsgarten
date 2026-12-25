@@ -6,7 +6,6 @@ import { ContentsgartenAuth } from './ContentsgartenAuth'
 import type { ContentsgartenConfig } from './ContentsgartenConfig'
 import { ContentsgartenPageDatabase } from './ContentsgartenPageDatabase'
 import { ContentsgartenStorage } from './ContentsgartenStorage'
-import { ContentsgartenTeamResolver } from './ContentsgartenTeamResolver'
 
 export namespace testing {
   function createFakeStorage(): ContentsgartenStorage {
@@ -113,21 +112,12 @@ export namespace testing {
     }
   }
 
-  function createFakeTeamResolver(): ContentsgartenTeamResolver {
-    return {
-      async checkMembership(ctx, userId, ownerAndTeamSlug) {
-        return false
-      },
-    }
-  }
-
   export function createFakeInstance(
     options: Pick<ContentsgartenConfig, 'pageFileExtension'> = {},
   ) {
     const contentsgarten = new Contentsgarten({
       storage: createFakeStorage(),
       auth: createFakeAuth(),
-      teamResolver: createFakeTeamResolver(),
       pageDatabase: createFakePageDatabase(),
       authorizer: () => ({ granted: true }),
       ...options,
