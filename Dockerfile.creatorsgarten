@@ -1,4 +1,4 @@
-FROM node:24 AS base
+FROM node:26 AS base
 RUN corepack enable && npm install --global turbo@^2.0.0
 WORKDIR /app
 
