@@ -1,6 +1,6 @@
 {
   "name": "contentsgarten",
-  "version": "3.0.0-next.0",
+  "version": "3.0.0-next.1",
   "description": "A cloud-native wiki engine",
   "module": "dist/index.js",
   "exports": {
