@@ -1,5 +1,11 @@
 # @contentsgarten/html
 
+## 1.4.0-next.0
+
+### Minor Changes
+
+- effecb9: Added support for React 19, and upgraded `html-react-parser` to version 6.
+
 ## 1.3.0
 
 ### Minor Changes
