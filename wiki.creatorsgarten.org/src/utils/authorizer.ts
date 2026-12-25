@@ -5,38 +5,28 @@ import type { ContentsgartenUserConfig } from 'contentsgarten'
  *
  * creatorsgarten.org knows who is in the "creators" team. When it saves a page,
  * it sends an edit token: a short-lived token that is only for this server and
- * says that its user may edit. For any other token, ask GitHub about the team.
+ * says that its user may edit. No other token is enough.
+ *
+ * The signature and the expiry have been checked before this runs.
  */
 export const authorizer: ContentsgartenUserConfig['authorizer'] = async ({
-  gitHub,
-  user,
   claims,
-}) => {
-  if (isEditToken(claims)) {
-    return { granted: true, username: getUsername(claims) }
-  }
-  if (await gitHub.isUserInTeam(user, 'creatorsgarten', 'creators')) {
-    return { granted: true }
-  }
-  return {
-    granted: false,
-    reason:
-      'You should be in the "creators" team to edit the wiki. To join, submit a PR to https://github.com/creatorsgarten/configuration/blob/main/index.ts',
-  }
-}
+}) =>
+  isEditToken(claims)
+    ? { granted: true, username: getUsername(claims) }
+    : {
+        granted: false,
+        reason: 'Edit the wiki on https://creatorsgarten.org/wiki',
+      }
 
-export interface EditTokenClaims {
+interface EditTokenClaims {
   iss: 'https://creatorsgarten.org'
   aud: 'https://wiki.creatorsgarten.org'
   scope: 'wiki:edit'
   connections?: { github?: { username?: unknown } }
 }
 
-/**
- * This only reads the claims. The signature and the expiry must have been
- * checked before, as they are when an authorizer runs.
- */
-export function isEditToken(claims: unknown): claims is EditTokenClaims {
+function isEditToken(claims: unknown): claims is EditTokenClaims {
   const { iss, aud, scope } = (claims ?? {}) as Record<string, unknown>
   return (
     iss === 'https://creatorsgarten.org' &&
