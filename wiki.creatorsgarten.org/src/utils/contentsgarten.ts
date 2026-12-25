@@ -7,7 +7,6 @@ import type { Contentsgarten } from 'contentsgarten'
 import { Env } from 'lazy-strict-env'
 import { z } from 'zod'
 import { authorizer } from './authorizer'
-import { logUsage } from './usageLog'
 
 export const config = {
   testing: Env(
@@ -36,6 +35,8 @@ export function getInstance() {
     return instance
   }
   const contentsgarten = createContentsgarten({
+    // `contentsgarten` still requires this, but `authorizer` accepts no token
+    // from Firebase.
     firebase: {
       apiKey: 'AIzaSyCKZng55l411pps2HgMcuenMQou-NTQ0QE',
       authDomain: 'creatorsgarten-wiki.firebaseapp.com',
@@ -79,7 +80,6 @@ let restHandler: ((request: Request) => Promise<Response>) | undefined
 
 /** Handles a request to the REST API, which is mounted at `/api/wiki`. */
 export async function handleRestRequest(request: Request) {
-  logUsage(request, 'rest')
   if (config.testing.BACKEND === 'production') {
     return proxyToProduction(request)
   }
@@ -89,10 +89,9 @@ export async function handleRestRequest(request: Request) {
 
 /**
  * When BACKEND=production, forward the request to the live site instead of
- * running against local credentials. Used for both the tRPC and REST API
- * routes.
+ * running against local credentials.
  */
-export async function proxyToProduction(request: Request) {
+async function proxyToProduction(request: Request) {
   const requestUrl = new URL(request.url)
   const backendUrl = new URL(
     requestUrl.pathname + requestUrl.search,

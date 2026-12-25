@@ -75,11 +75,7 @@ test('API documentation describes the REST API', async ({ request }) => {
   expect(Object.keys(spec.paths)).toContain('/api/wiki/page')
 })
 
-test('RPC API still answers plain HTTP requests', async ({ request }) => {
-  const response = await request.get('/api/contentsgarten/search', {
-    params: { input: JSON.stringify({ match: { type: 'Event' } }) },
-  })
-  expect(await response.json()).toEqual({
-    result: { data: { count: 0, results: [] } },
-  })
+test('The older RPC API is gone', async ({ request }) => {
+  const response = await request.get('/api/contentsgarten/search')
+  expect(response.status()).toBe(404)
 })
