@@ -101,6 +101,20 @@ describe('GitHubStorage', () => {
     expect(read?.lastModifiedBy).toEqual(['user-42'])
   })
 
+  test('does not ask GitHub for a username that is known', async () => {
+    const { storage, ctx } = createStorage()
+    const saved = await storage.putFile(ctx, 'a.md', {
+      content,
+      message: 'Hi',
+      userId: 42,
+      username: 'someone',
+    })
+    expect(saved.lastModifiedBy).toEqual(['someone'])
+    expect(ctx.perf.toMessageArray().join()).not.toContain(
+      'resolveGitHubUsernameFromId',
+    )
+  })
+
   test('lists contributors when GitHub does not know an author', async () => {
     const { storage, ctx } = createStorage([
       { user: { login: 'someone', avatarUrl: '' } },

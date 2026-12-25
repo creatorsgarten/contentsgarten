@@ -211,6 +211,7 @@ export function createContentsgartenRestApp(core: Contentsgarten, prefix = '') {
               `Update page ${pageRef}` +
               (body.summary ? `: ${body.summary}` : ''),
             userId,
+            username: authz.username,
             coAuthor: body.coAuthor,
           }),
         )

@@ -28,6 +28,8 @@ export interface PutFileOptions {
   content: Buffer
   message: string
   userId?: number
+  /** The GitHub username that belongs to `userId`, if it is known */
+  username?: string
   /** Credited after the user, for example `Claude <noreply@anthropic.com>` */
   coAuthor?: string
   revision?: string
@@ -123,15 +125,16 @@ export class GitHubStorage implements ContentsgartenStorage {
     if (!('content' in data)) {
       throw new Error('No content found')
     }
-    const userId = options.userId
+    const { userId, username } = options
     return {
       revision: data.content!.sha!,
       lastModified: data.commit!.author!.date!,
       lastModifiedBy: userId
         ? [
-            await ctx.perf.measure('resolveGitHubUsernameFromId', () =>
-              resolveGitHubUsernameFromId(ctx, octokit, userId),
-            ),
+            username ??
+              (await ctx.perf.measure('resolveGitHubUsernameFromId', () =>
+                resolveGitHubUsernameFromId(ctx, octokit, userId),
+              )),
           ]
         : [],
     }

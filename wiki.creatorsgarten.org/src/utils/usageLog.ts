@@ -1,4 +1,5 @@
 import * as Sentry from '@sentry/astro'
+import { isEditToken } from './authorizer'
 
 /**
  * Finds out who still uses the RPC API, and which kinds of token are in use, so
@@ -38,8 +39,8 @@ export function describeUsage(
   api: Usage['api'],
 ): Usage | undefined {
   const token = describeToken(request.headers.get('authorization'))
-  // This is how everyone should read the wiki.
-  if (api === 'rest' && token === 'none') return
+  // This is how everyone should read and edit the wiki.
+  if (api === 'rest' && (token === 'none' || token === 'edit token')) return
 
   const { headers } = request
   const { pathname } = new URL(request.url)
@@ -62,6 +63,7 @@ function describeToken(authorization: string | null): string {
   if (!token) return 'none'
   const claims = readClaims(token)
   if (!claims) return 'not a JWT'
+  if (isEditToken(claims)) return 'edit token'
   const issuer = getHost(claims.iss)
   if (issuer === 'securetoken.google.com') return 'Firebase'
   if (issuer !== 'creatorsgarten.org') return 'other issuer'

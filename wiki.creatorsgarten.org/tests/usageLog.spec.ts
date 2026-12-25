@@ -27,6 +27,20 @@ test('Ignores reading through the REST API without a token', () => {
   expect(describeUsage(request, 'rest')).toBeUndefined()
 })
 
+const editToken = {
+  iss: 'https://creatorsgarten.org',
+  aud: 'https://wiki.creatorsgarten.org',
+  scope: 'wiki:edit',
+}
+
+test('Ignores edit tokens, except on the RPC API', () => {
+  const headers = { authorization: createToken(editToken) }
+  const rest = new Request(`${base}/wiki/page`, { method: 'PUT', headers })
+  expect(describeUsage(rest, 'rest')).toBeUndefined()
+  const rpc = new Request(`${base}/contentsgarten/save`, { headers })
+  expect(describeUsage(rpc, 'rpc')?.token).toBe('edit token')
+})
+
 for (const [claims, kind] of [
   [
     { iss: 'https://creatorsgarten.org', aud: 'https://example.com/private' },

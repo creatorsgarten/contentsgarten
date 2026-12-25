@@ -15,6 +15,11 @@ export type AuthorizerResult = AuthorizationGranted | AuthorizationDenied
 
 export interface AuthorizationGranted {
   granted: true
+  /**
+   * The current GitHub username of the user, if the authorizer knows it. This
+   * saves asking GitHub for it after each commit.
+   */
+  username?: string
 }
 
 export interface AuthorizationDenied {
