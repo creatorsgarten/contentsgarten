@@ -47,6 +47,18 @@ suite('directives', () => {
     )
     expect(html).toContain('children')
   })
+
+  test('text', async () => {
+    const html = await renderMarkdown('Click :Icon{icon=bi:star} here')
+    expect(html).toContain(
+      '<markdown-directive type="textDirective" name="Icon"',
+    )
+  })
+
+  test('times and ratios are not directives', async () => {
+    const text = 'Open 9:00 AM - 9:30PM, 16:9, เวลา 18:00'
+    expect(await renderMarkdown(text)).toBe(`<p>${text}</p>`)
+  })
 })
 
 test('heading extraction', async () => {

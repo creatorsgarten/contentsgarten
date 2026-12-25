@@ -1,41 +1,30 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "extends": [
-    "config:base",
-    ":automergeAll"
-  ],
+  "extends": ["config:base", ":automergeAll"],
   "minimumReleaseAge": "3 days",
   "packageRules": [
     {
       "description": "tsup needs TypeScript's JavaScript API, which TypeScript 7 does not have",
-      "matchPackageNames": [
-        "typescript"
-      ],
+      "matchPackageNames": ["typescript"],
       "allowedVersions": "<7"
     },
     {
       "description": "Move to a newer Node.js on purpose, together with the Docker image and CI",
-      "matchPackageNames": [
-        "@tsconfig/node24"
-      ],
-      "matchUpdateTypes": [
-        "replacement"
-      ],
+      "matchPackageNames": ["@tsconfig/node24"],
+      "matchUpdateTypes": ["replacement"],
       "enabled": false
     },
     {
       "description": "Remix 1 only supports Tailwind 3. Going to Remix 2 needs code changes",
-      "matchFileNames": [
-        "contentsgarten.netlify.app/**"
-      ],
-      "matchPackageNames": [
-        "tailwindcss",
-        "@remix-run/**"
-      ],
-      "matchUpdateTypes": [
-        "major"
-      ],
+      "matchFileNames": ["contentsgarten.netlify.app/**"],
+      "matchPackageNames": ["tailwindcss", "@remix-run/**"],
+      "matchUpdateTypes": ["major"],
       "enabled": false
+    },
+    {
+      "description": "Version 4 turns the minutes of a time, such as 18:00, into a directive, so readers do not see them",
+      "matchPackageNames": ["micromark-extension-directive"],
+      "allowedVersions": "<4"
     }
   ]
 }
