@@ -17,7 +17,7 @@ jobs:
       - uses: dtinth/setup-github-actions-caching-for-turbo@v1
       - uses: actions/setup-node@v7
         with:
-          node-version: 24
+          node-version: 26
       - name: Install pnpm
         run: npm install -g pnpm
       - name: Install dependencies
