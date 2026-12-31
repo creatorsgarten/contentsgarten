@@ -230,7 +230,7 @@ importers:
         version: link:../packages/contentsgarten
       html-react-parser:
         specifier: ^6.0.0
-        version: 6.1.14(@types/react@19.3.4)(react@19.3.1)
+        version: 6.1.15(@types/react@19.3.4)(react@19.3.1)
       jose:
         specifier: ^6.0.0
         version: 6.3.1
@@ -370,7 +370,7 @@ importers:
     dependencies:
       html-react-parser:
         specifier: ^6.0.0
-        version: 6.1.14(@types/react@19.3.4)(react@19.3.1)
+        version: 6.1.15(@types/react@19.3.4)(react@19.3.1)
     devDependencies:
       '@tsconfig/node24':
         specifier: ^24.0.0
@@ -5298,8 +5298,8 @@ packages:
   html-escaper@3.0.3:
     resolution: {integrity: sha512-RuMffC89BOWQoY0WKGpIhn5gX3iI54O6nRA0yC124NYVtzjmFWBIiFd8M0x+ZdX0P9R4lADg1mgP8C7PxGOWuQ==}
 
-  html-react-parser@6.1.14:
-    resolution: {integrity: sha512-eJjfnkk/c/UWUH4umPAjUOE/luTnqR9rU4LhKQqfPEmLfZtp7twPGD5VUv6lUG79NH9Iigz8Qe/AQUtT9xjxWw==}
+  html-react-parser@6.1.15:
+    resolution: {integrity: sha512-TUXr0ViEfRZM+MZPgu+ELFC21AC7Ji7bdJ7SxcBFLBqoI7e89Xc/wuZO8hGW7jtNAB+ZA1+UX2s9GE/ef2zu0A==}
     peerDependencies:
       '@types/react': 0.14 || 15 || 16 || 17 || 18 || 19
       react: 0.14 || 15 || 16 || 17 || 18 || 19
@@ -6477,6 +6477,7 @@ packages:
 
   openapi-typescript@7.13.0:
     resolution: {integrity: sha512-EFP392gcqXS7ntPvbhBzbF8TyBA+baIYEm791Hy5YkjDYKTnk/Tn5OQeKm5BIZvJihpp8Zzr4hzx0Irde1LNGQ==}
+    deprecated: openapi-typescript is in maintenance mode, and will not be getting any new updates or security fixes. please move to an alternative package.
     hasBin: true
     peerDependencies:
       typescript: ^5.x
@@ -6874,8 +6875,8 @@ packages:
   react-is@17.0.2:
     resolution: {integrity: sha512-w2GsyukL62IJnlaff/nRegPQR94C/XXamvMWmSHRJ4y7Ts/4ocGRmTHvOs8PSE6pB3dWOrD/nueuU5sduBsQ4w==}
 
-  react-property@2.1.1:
-    resolution: {integrity: sha512-6jKFM5DItIkDillqRUb9Re9sTrOtQ6Qx/lRwI6fY3oYvlhWr2jvzluHY4Kc7/KOeThHTIfZZ25XCmMrz8VgzmQ==}
+  react-property@2.1.2:
+    resolution: {integrity: sha512-ZBoWFgz6K0Jc56+2YuAj9JMFGfbqxP4APRfqRUYIRPNDg0EMRybrxpCkAvbZiEZV3qcTvLjesAvVbzBOjShcOA==}
 
   react-refresh@0.14.2:
     resolution: {integrity: sha512-jCvmsr+1IUSMUyzOkRcvnVbX3ZYC6g9TDrDbFuFmRDq7PD4yaGbLKNQL6k2jnArV8hjYxh7hVhAZB6s9HDGpZA==}
@@ -13471,12 +13472,12 @@ snapshots:
 
   html-escaper@3.0.3: {}
 
-  html-react-parser@6.1.14(@types/react@19.3.4)(react@19.3.1):
+  html-react-parser@6.1.15(@types/react@19.3.4)(react@19.3.1):
     dependencies:
       domhandler: 6.0.1
       html-dom-parser: 8.1.0
       react: 19.3.1
-      react-property: 2.1.1
+      react-property: 2.1.2
       style-to-js: 2.0.2
     optionalDependencies:
       '@types/react': 19.3.4
@@ -15261,7 +15262,7 @@ snapshots:
 
   react-is@17.0.2: {}
 
-  react-property@2.1.1: {}
+  react-property@2.1.2: {}
 
   react-refresh@0.14.2: {}
 
